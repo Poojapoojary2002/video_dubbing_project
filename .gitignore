@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+outputs/
+uploads/
+*.mp4
+*.mp3
+*.wav
+*.dll

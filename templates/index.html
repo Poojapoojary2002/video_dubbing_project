@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Translator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{--bg:#fef9f4;--bg2:#fdf4ec;--white:#fff;--primary:#e8500a;--primary2:#ff6b35;--gold:#f7a800;--gold2:#ffc740;--teal:#00897b;--teal2:#26a69a;--sky:#0288d1;--rose:#e91e8c;--ink:#1a0f00;--ink2:#4a3728;--muted:#9e8878;--border:rgba(232,80,10,.14);--border2:rgba(247,168,0,.18);--shadow:0 4px 32px rgba(232,80,10,.10);--shadow2:0 16px 64px rgba(232,80,10,.13);--r:20px}
+        html{scroll-behavior:smooth}
+        body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}
+        body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:.7}
+        .aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+        .ab{position:absolute;border-radius:50%;filter:blur(100px)}
+        .ab1{width:620px;height:620px;top:-180px;left:-160px;background:radial-gradient(circle,rgba(255,199,64,.32),rgba(247,168,0,.18) 50%,transparent);animation:f1 16s ease-in-out infinite}
+        .ab2{width:540px;height:540px;top:5%;right:-160px;background:radial-gradient(circle,rgba(255,107,53,.26),rgba(232,80,10,.12) 50%,transparent);animation:f2 19s ease-in-out infinite}
+        .ab3{width:460px;height:460px;bottom:-100px;left:25%;background:radial-gradient(circle,rgba(38,166,154,.22),rgba(0,137,123,.10) 50%,transparent);animation:f3 22s ease-in-out infinite}
+        .ab4{width:360px;height:360px;bottom:20%;right:10%;background:radial-gradient(circle,rgba(233,30,140,.14),transparent);animation:f2 14s ease-in-out infinite reverse}
+        @keyframes f1{0%,100%{transform:translate(0,0)}40%{transform:translate(35px,50px)}70%{transform:translate(-20px,15px)}}
+        @keyframes f2{0%,100%{transform:translate(0,0)}40%{transform:translate(-40px,25px)}70%{transform:translate(15px,-35px)}}
+        @keyframes f3{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,-40px)}}
+        .page{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:0 22px 100px}
+        nav{display:flex;align-items:center;justify-content:space-between;padding:28px 0 8px;animation:fadeDown .6s ease both}
+        .logo{font-family:'Fraunces',serif;font-size:28px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:10px;letter-spacing:-.5px}
+        .logo-dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));box-shadow:0 0 0 3px rgba(232,80,10,.15),0 0 16px rgba(232,80,10,.4);animation:ldot 2.5s ease-in-out infinite}
+        @keyframes ldot{0%,100%{box-shadow:0 0 0 3px rgba(232,80,10,.15),0 0 16px rgba(232,80,10,.4)}50%{box-shadow:0 0 0 6px rgba(232,80,10,.08),0 0 32px rgba(232,80,10,.6)}}
+        .nav-badge{background:var(--white);border:1.5px solid var(--border);border-radius:100px;padding:8px 18px;font-size:12px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:7px;box-shadow:var(--shadow)}
+        .nav-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+        .hero{text-align:center;padding:48px 0 60px;animation:fadeUp .8s .1s ease both}
+        .eyebrow{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,rgba(232,80,10,.08),rgba(247,168,0,.1));border:1.5px solid rgba(232,80,10,.22);border-radius:100px;padding:8px 22px;font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--primary);margin-bottom:26px}
+        h1{font-family:'Fraunces',serif;font-size:clamp(50px,9vw,94px);font-weight:900;line-height:.96;letter-spacing:-2px;color:var(--ink)}
+        h1 em{font-style:italic}
+        h1 .ac{background:linear-gradient(135deg,var(--primary) 15%,var(--gold) 85%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .hero-sub{font-size:17px;color:var(--ink2);font-weight:400;line-height:1.75;max-width:520px;margin:22px auto 0}
+        .stats{display:flex;margin-top:48px;background:var(--white);border-radius:22px;border:1.5px solid rgba(255,255,255,.9);box-shadow:var(--shadow2);overflow:hidden}
+        .si{flex:1;padding:22px 12px;text-align:center;position:relative}
+        .si+.si::before{content:'';position:absolute;left:0;top:18%;height:64%;width:1.5px;background:linear-gradient(180deg,transparent,var(--border2),transparent)}
+        .sn{font-family:'Fraunces',serif;font-size:36px;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--primary),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .sl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:5px}
+        .card{background:var(--white);border-radius:28px;border:1.5px solid rgba(232,80,10,.08);padding:44px;box-shadow:var(--shadow2);position:relative;overflow:hidden;animation:fadeUp .8s .25s ease both}
+        .card-stripe{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--gold),var(--teal),var(--rose),var(--sky),var(--primary));background-size:400% 100%;animation:stripe 5s linear infinite}
+        @keyframes stripe{0%{background-position:0%}100%{background-position:400%}}
+
+        /* Upload zone — NEVER fully disabled, pointer-events always on */
+        .uz{border:2px dashed rgba(232,80,10,.25);border-radius:var(--r);padding:56px 24px;text-align:center;cursor:pointer;transition:all .32s ease;background:linear-gradient(135deg,rgba(232,80,10,.025),rgba(247,168,0,.03));position:relative;overflow:hidden}
+        .uz::after{content:'';position:absolute;inset:0;border-radius:var(--r);background:linear-gradient(135deg,rgba(232,80,10,.06),rgba(247,168,0,.08));opacity:0;transition:opacity .3s}
+        .uz:hover::after,.uz.drag-over::after{opacity:1}
+        .uz:hover,.uz.drag-over{border-color:var(--primary);transform:translateY(-4px);box-shadow:0 18px 54px rgba(232,80,10,.16)}
+        .uz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+        .uv{position:relative;display:inline-flex;align-items:center;justify-content:center;margin-bottom:22px;z-index:1}
+        .ur{position:absolute;border-radius:50%;border:1.5px solid;top:50%;left:50%;transform:translate(-50%,-50%)}
+        .ur:nth-child(1){width:84px;height:84px;border-color:rgba(232,80,10,.2);animation:rp 2.8s ease-in-out infinite}
+        .ur:nth-child(2){width:108px;height:108px;border-color:rgba(247,168,0,.14);animation:rp 2.8s .4s ease-in-out infinite}
+        .ur:nth-child(3){width:132px;height:132px;border-color:rgba(232,80,10,.07);animation:rp 2.8s .8s ease-in-out infinite}
+        @keyframes rp{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.07);opacity:.25}}
+        .uib{width:80px;height:80px;border-radius:26px;position:relative;z-index:2;background:linear-gradient(145deg,var(--primary2),var(--primary));display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 14px 40px rgba(232,80,10,.42),0 4px 12px rgba(232,80,10,.25),inset 0 1px 0 rgba(255,255,255,.3);animation:ib 3.5s ease-in-out infinite}
+        @keyframes ib{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+        .uz h3{font-family:'Fraunces',serif;font-size:23px;font-weight:700;color:var(--ink);margin-bottom:8px;position:relative;z-index:1}
+        .uz p{color:var(--muted);font-size:14px;position:relative;z-index:1}
+        .chips{display:flex;justify-content:center;gap:8px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:1}
+        .chip{background:rgba(232,80,10,.06);border:1px solid rgba(232,80,10,.15);color:var(--primary);font-size:11px;font-weight:800;padding:5px 13px;border-radius:100px;letter-spacing:.5px}
+        .browse-btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 26px;background:linear-gradient(135deg,var(--primary2),var(--primary));color:white;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;border-radius:100px;cursor:pointer;position:relative;z-index:2;box-shadow:0 6px 22px rgba(232,80,10,.35);transition:all .22s ease;letter-spacing:.3px;border:none}
+        .browse-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(232,80,10,.45)}
+        .pw{display:none;margin-top:24px;background:linear-gradient(135deg,rgba(232,80,10,.04),rgba(247,168,0,.04));border-radius:18px;padding:18px 22px;border:1.5px solid rgba(232,80,10,.1)}
+        .pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+        .pl{font-size:13px;font-weight:700;color:var(--ink)}
+        .ps{font-size:11px;font-weight:800;color:var(--primary);background:rgba(232,80,10,.08);border:1px solid rgba(232,80,10,.18);padding:4px 11px;border-radius:100px}
+        .ptr{height:7px;background:rgba(232,80,10,.08);border-radius:100px;overflow:hidden}
+        .pf{height:100%;border-radius:100px;width:60%;background:linear-gradient(90deg,var(--primary),var(--gold),var(--teal));background-size:200% 100%;animation:pfa 1.5s ease-in-out infinite}
+        @keyframes pfa{0%{background-position:100%;transform:translateX(-60%)}100%{background-position:0%;transform:translateX(160%)}}
+        .ss{display:none;align-items:center;gap:12px;margin-top:20px;padding:14px 20px;border-radius:16px;font-size:13px;font-weight:700}
+        .ss.ok{background:rgba(0,137,123,.07);border:1.5px solid rgba(0,137,123,.2);color:#00695c}
+        .ss.err{background:rgba(211,47,47,.07);border:1.5px solid rgba(211,47,47,.2);color:#c62828}
+        .ss-icon{font-size:17px}
+        .di{display:none;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(232,80,10,.05),rgba(247,168,0,.06));border:1.5px solid rgba(232,80,10,.14);border-radius:16px;padding:14px 20px;margin-top:18px;font-size:13px;color:var(--ink2)}
+        .di strong{color:var(--primary);font-weight:800}
+        .dv{display:none;position:relative;margin:36px 0;align-items:center;gap:14px}
+        .dv::before,.dv::after{content:'';flex:1;height:1.5px;background:linear-gradient(90deg,transparent,rgba(232,80,10,.15),transparent)}
+        .dv-ic{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 4px 14px rgba(232,80,10,.3);flex-shrink:0}
+        #pls{display:none}
+        .vw{position:relative;border-radius:var(--r);overflow:visible;background:#0a0505;line-height:0;box-shadow:0 20px 70px rgba(0,0,0,.2),0 0 0 1.5px rgba(232,80,10,.12)}
+        #vp{width:100%;display:block;max-height:440px;border-radius:var(--r);position:relative;z-index:1;overflow:hidden}
+        /* CC subtitle styling */
+        video::cue{background:rgba(0,0,0,.75);color:#fff;font-size:1.1em;font-family:'Nunito',sans-serif;padding:2px 6px;border-radius:4px}
+        .ov{display:none;position:absolute;inset:0;background:rgba(254,249,244,.93);backdrop-filter:blur(14px);border-radius:var(--r);align-items:center;justify-content:center;flex-direction:column;gap:20px;z-index:10}
+        .ov.vis{display:flex}
+        .sp{position:relative;width:74px;height:74px}
+        .sr{position:absolute;border-radius:50%;border:3.5px solid transparent}
+        .sr:nth-child(1){inset:0;border-top-color:var(--primary);animation:spin 1.1s linear infinite}
+        .sr:nth-child(2){inset:12px;border-right-color:var(--gold);animation:spin .75s linear infinite reverse}
+        .sr:nth-child(3){inset:24px;border-bottom-color:var(--teal);animation:spin .55s linear infinite}
+        .sc{position:absolute;inset:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--gold));animation:scp 1s ease-in-out infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        @keyframes scp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.5}}
+        .ot{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--ink)}
+        .os{font-size:13px;color:var(--muted);margin-top:-12px}
+        .od{display:flex;gap:8px;margin-top:-4px}
+        .odd{width:9px;height:9px;border-radius:50%}
+        .odd.a{background:var(--primary);animation:db 1s ease-in-out infinite}
+        .odd.b{background:var(--gold);animation:db 1s .2s ease-in-out infinite}
+        .odd.c{background:var(--teal);animation:db 1s .4s ease-in-out infinite}
+        @keyframes db{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+        .np{display:none;align-items:center;gap:12px;margin-top:18px;padding:14px 20px;background:linear-gradient(135deg,rgba(232,80,10,.06),rgba(247,168,0,.07));border:1.5px solid rgba(232,80,10,.16);border-radius:16px;font-size:13px;color:var(--ink2);font-weight:600}
+        .np.vis{display:flex}
+        .npw{display:flex;gap:3px;align-items:center}
+        .npb{width:3px;border-radius:100px;background:linear-gradient(180deg,var(--primary),var(--gold))}
+        .npb:nth-child(1){height:13px;animation:wv .85s 0s ease-in-out infinite alternate}
+        .npb:nth-child(2){height:21px;animation:wv .85s .12s ease-in-out infinite alternate}
+        .npb:nth-child(3){height:9px;animation:wv .85s .28s ease-in-out infinite alternate}
+        .npb:nth-child(4){height:18px;animation:wv .85s .07s ease-in-out infinite alternate}
+        .npb:nth-child(5){height:11px;animation:wv .85s .22s ease-in-out infinite alternate}
+        @keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+        .np strong{color:var(--primary);font-weight:800}
+        .cc-btn{margin-left:auto;background:rgba(232,80,10,.1);border:1.5px solid rgba(232,80,10,.25);border-radius:100px;padding:5px 16px;font-size:11px;font-weight:800;color:var(--primary);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s ease}
+        .cc-btn:hover{background:rgba(232,80,10,.2)}
+        .cc-btn.off{opacity:.4}
+        .ls{margin-top:32px}
+        .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+        .lt{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--ink)}
+        .lb{font-size:11px;font-weight:800;color:var(--primary);background:rgba(232,80,10,.08);border:1.5px solid rgba(232,80,10,.18);padding:5px 14px;border-radius:100px;letter-spacing:.5px}
+        .lg{display:flex;flex-wrap:wrap;gap:10px}
+        .lbtn{background:var(--bg2);border:1.5px solid rgba(232,80,10,.1);color:var(--ink2);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;padding:11px 20px;border-radius:100px;cursor:pointer;transition:all .22s ease;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+        .lbtn:hover:not(:disabled){border-color:var(--primary);color:var(--primary);background:rgba(232,80,10,.05);transform:translateY(-3px);box-shadow:0 8px 26px rgba(232,80,10,.18)}
+        .lbtn.act{background:linear-gradient(135deg,var(--primary2),var(--primary));border-color:transparent;color:white;box-shadow:0 8px 30px rgba(232,80,10,.42);transform:translateY(-3px)}
+        .lbtn:disabled{opacity:.38;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+        .lbtn .fl{font-size:18px}
+        .tc{position:fixed;top:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+        .toast{background:rgba(255,255,255,.97);backdrop-filter:blur(18px);border-radius:16px;padding:14px 18px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 8px 44px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.05);min-width:290px;max-width:370px;transform:translateX(130%);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+        .toast.show{transform:translateX(0)}
+        .toast.hide{transform:translateX(130%);transition:transform .3s ease-in}
+        .tbar{width:3.5px;border-radius:100px;flex-shrink:0;align-self:stretch;min-height:32px}
+        .toast.success .tbar{background:linear-gradient(180deg,var(--teal),var(--teal2))}
+        .toast.error   .tbar{background:#ef4444}
+        .toast.info    .tbar{background:linear-gradient(180deg,var(--primary),var(--gold))}
+        .tic{font-size:20px;flex-shrink:0;margin-top:2px}
+        .tb{flex:1}
+        .tt{font-weight:800;font-size:13px;color:var(--ink);margin-bottom:3px}
+        .tm{font-size:12px;color:var(--muted);font-weight:500;line-height:1.45}
+        .cw{position:fixed;inset:0;pointer-events:none;z-index:9990;overflow:hidden}
+        [data-tip]{position:relative}
+        [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) scale(.88);background:var(--ink);color:white;font-size:11px;font-weight:700;padding:6px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+        [data-tip]:hover::after{opacity:1;transform:translateX(-50%) scale(1)}
+        @keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+        @media(max-width:640px){.card{padding:24px}h1{font-size:52px;letter-spacing:-1px}.lbtn{padding:10px 14px;font-size:12px}.stats{flex-wrap:wrap}.si{min-width:50%}}
+    </style>
+</head>
+<body>
+<div class="aurora"><div class="ab ab1"></div><div class="ab ab2"></div><div class="ab ab3"></div><div class="ab ab4"></div></div>
+<div class="tc" id="tc"></div>
+<div class="cw" id="cw"></div>
+<div class="page">
+    <nav>
+        <div class="logo"><div class="logo-dot"></div>LinguaPlay</div>
+        <div class="nav-badge"><div class="nav-badge-dot"></div>AI-Powered Dubbing</div>
+    </nav>
+    <div class="hero">
+        <div class="eyebrow"><span>✦</span> Whisper · Translate · Dub</div>
+        <h1><em class="ac">Speak</em> every<br>language</h1>
+        <p class="hero-sub">Upload any video in any language and watch it dubbed in your chosen tongue — powered by Whisper AI.</p>
+        <div class="stats">
+            <div class="si"><div class="sn" id="langCountStat">0</div><div class="sl">Languages</div></div>
+            <div class="si"><div class="sn">AI</div><div class="sl">Whisper Engine</div></div>
+            <div class="si"><div class="sn">⚡</div><div class="sl">Instant Cache</div></div>
+            <div class="si"><div class="sn">HD</div><div class="sl">Video Quality</div></div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-stripe"></div>
+        <div class="uz" id="uz">
+            <!-- file input always present and enabled -->
+            <input type="file" id="vi" name="video" accept="video/*">
+            <div class="uv"><div class="ur"></div><div class="ur"></div><div class="ur"></div><div class="uib">🎬</div></div>
+            <h3 id="uzTitle">Drop your video here</h3>
+            <p id="uzSub">or drag &amp; drop · click anywhere to choose</p>
+            <label for="vi" class="browse-btn" onclick="event.stopPropagation()">📁 Choose File</label>
+            <div class="chips"><span class="chip">MP4</span><span class="chip">MOV</span><span class="chip">AVI</span><span class="chip">MKV</span><span class="chip">WEBM</span></div>
+        </div>
+        <div class="pw" id="pw">
+            <div class="pt"><span class="pl" id="pl">Uploading...</span><span class="ps" id="ps2">Step 1 of 3</span></div>
+            <div class="ptr"><div class="pf"></div></div>
+        </div>
+        <div class="ss" id="ss"><span class="ss-icon" id="si2"></span><span id="st"></span></div>
+        <div class="di" id="di"><span>🔍</span><span id="dt"></span></div>
+        <div class="dv" id="dv"><div class="dv-ic">▶</div></div>
+        <div id="pls">
+            <div class="vw">
+                <video id="vp" controls></video>
+                <div class="ov" id="ov">
+                    <div class="sp"><div class="sr"></div><div class="sr"></div><div class="sr"></div><div class="sc"></div></div>
+                    <div class="ot" id="ot">Dubbing...</div>
+                    <div class="os" id="os">Generating dubbed audio</div>
+                    <div class="od"><div class="odd a"></div><div class="odd b"></div><div class="odd c"></div></div>
+                </div>
+            </div>
+            <div class="np" id="np">
+                <div class="npw"><div class="npb"></div><div class="npb"></div><div class="npb"></div><div class="npb"></div><div class="npb"></div></div>
+                <span>Now playing in <strong id="npl">Original</strong></span>
+                <button id="ccBtn" class="cc-btn off" onclick="toggleCC()">CC</button>
+            </div>
+            <div class="ls">
+                <div class="lh"><span class="lt">🌐 Choose Audio Language</span><span class="lb" id="lcb">— languages</span></div>
+                <div class="lg" id="lg">
+                    <button class="lbtn act" data-lang="" data-name="Original" onclick="sel(this,'')" data-tip="Original audio"><span class="fl">🎙️</span> Original</button>
+                    <button class="lbtn" data-lang="en"    data-name="English"    onclick="sel(this,'en')"    data-tip="Dub to English"><span class="fl">🇬🇧</span> English</button>
+                    <button class="lbtn" data-lang="hi"    data-name="Hindi"      onclick="sel(this,'hi')"    data-tip="Dub to Hindi"><span class="fl">🇮🇳</span> Hindi</button>
+                    <button class="lbtn" data-lang="kn"    data-name="Kannada"    onclick="sel(this,'kn')"    data-tip="Dub to Kannada"><span class="fl">🇮🇳</span> Kannada</button>
+                    <button class="lbtn" data-lang="ta"    data-name="Tamil"      onclick="sel(this,'ta')"    data-tip="Dub to Tamil"><span class="fl">🇮🇳</span> Tamil</button>
+                    <button class="lbtn" data-lang="te"    data-name="Telugu"     onclick="sel(this,'te')"    data-tip="Dub to Telugu"><span class="fl">🇮🇳</span> Telugu</button>
+                    <button class="lbtn" data-lang="ml"    data-name="Malayalam"  onclick="sel(this,'ml')"    data-tip="Dub to Malayalam"><span class="fl">🇮🇳</span> Malayalam</button>
+                    <button class="lbtn" data-lang="fr"    data-name="French"     onclick="sel(this,'fr')"    data-tip="Dub to French"><span class="fl">🇫🇷</span> French</button>
+                    <button class="lbtn" data-lang="de"    data-name="German"     onclick="sel(this,'de')"    data-tip="Dub to German"><span class="fl">🇩🇪</span> German</button>
+                    <button class="lbtn" data-lang="ja"    data-name="Japanese"   onclick="sel(this,'ja')"    data-tip="Dub to Japanese"><span class="fl">🇯🇵</span> Japanese</button>
+                    <button class="lbtn" data-lang="zh-cn" data-name="Chinese"    onclick="sel(this,'zh-cn')" data-tip="Dub to Chinese"><span class="fl">🇨🇳</span> Chinese</button>
+                    <button class="lbtn" data-lang="ar"    data-name="Arabic"     onclick="sel(this,'ar')"    data-tip="Dub to Arabic"><span class="fl">🇸🇦</span> Arabic</button>
+                    <button class="lbtn" data-lang="es"    data-name="Spanish"    onclick="sel(this,'es')"    data-tip="Dub to Spanish"><span class="fl">🇪🇸</span> Spanish</button>
+                    <button class="lbtn" data-lang="ru"    data-name="Russian"    onclick="sel(this,'ru')"    data-tip="Dub to Russian"><span class="fl">🇷🇺</span> Russian</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cv = "", isTr = false, ccBlob = null;
+    const $ = id => document.getElementById(id);
+    const vp = $("vp"), ov = $("ov"), pw = $("pw"), np = $("np"), uz = $("uz"), vi = $("vi");
+
+    // ── TOAST ──
+    function toast(type, title, msg) {
+        const ic = {success:'🎉',error:'❌',info:'✨'};
+        const t = document.createElement("div");
+        t.className = `toast ${type}`;
+        t.innerHTML = `<div class="tbar"></div><div class="tic">${ic[type]||'💬'}</div><div class="tb"><div class="tt">${title}</div><div class="tm">${msg}</div></div>`;
+        $("tc").appendChild(t);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add("show")));
+        setTimeout(()=>{t.classList.remove("show");t.classList.add("hide");setTimeout(()=>t.remove(),380);},4200);
+    }
+
+    // ── CONFETTI ──
+    function confetti(){
+        const w=$("cw"),cols=['#e8500a','#f7a800','#00897b','#e91e8c','#0288d1','#ffc740'];
+        if(!$("cst")){const s=document.createElement("style");s.id="cst";s.textContent=`@keyframes cf{0%{opacity:1;transform:translateY(-10px) rotate(0)}100%{opacity:0;transform:translateY(100vh) rotate(540deg)}}@keyframes csw{0%,100%{margin-left:0}25%{margin-left:24px}75%{margin-left:-24px}}`;document.head.appendChild(s);}
+        for(let i=0;i<72;i++){const p=document.createElement("div"),sz=6+Math.random()*10,d=1.8+Math.random()*2,dl=Math.random()*.9;p.style.cssText=`position:absolute;left:${Math.random()*100}%;top:0;width:${sz}px;height:${sz}px;background:${cols[~~(Math.random()*cols.length)]};border-radius:${Math.random()>.4?'50%':'4px'};animation:cf ${d}s ease-in ${dl}s forwards,csw ${d*.7}s ease-in-out ${dl}s infinite;opacity:0;`;w.appendChild(p);}
+        setTimeout(()=>w.querySelectorAll("div").forEach(p=>p.remove()),5500);
+    }
+
+    function showStatus(type,txt){const s=$("ss");s.className=`ss ${type==='success'?'ok':'err'}`;s.style.display="flex";$("si2").textContent=type==='success'?'✓':'✗';$("st").textContent=txt;}
+    function showProg(lbl,step){pw.style.display="block";$("pl").textContent=lbl;$("ps2").textContent=step;}
+    function hideProg(){pw.style.display="none";}
+    function setDis(v){document.querySelectorAll(".lbtn").forEach(b=>b.disabled=v);}
+
+    // ── CC ──
+    // We render CC ourselves in a <div> overlay on top of the video
+    // This avoids ALL browser <track> cross-origin/MIME issues completely
+    let ccActive = false, ccCues = [], ccTimer = null;
+
+    function clearCC(){
+        ccActive = false; ccCues = [];
+        if(ccTimer){clearInterval(ccTimer);ccTimer=null;}
+        if(ccBlob){URL.revokeObjectURL(ccBlob);ccBlob=null;}
+        const el=$("ccOverlay");if(el)el.textContent="";
+        const btn=$("ccBtn");btn.textContent="CC";btn.classList.add("off");
+    }
+
+    // Parse WebVTT into [{start, end, text}] — same format YouTube uses internally
+    function parseVTT(text){
+        const cues=[];
+        // Split on blank lines
+        const blocks=text.split(/\n\s*\n/);
+        for(const block of blocks){
+            const lines=block.trim().split('\n');
+            if(lines.length<2) continue;
+            // Find the --> line
+            let tIdx=-1;
+            for(let i=0;i<lines.length;i++){if(lines[i].includes('-->')){tIdx=i;break;}}
+            if(tIdx<0) continue;
+            const parts=lines[tIdx].split('-->');
+            if(parts.length<2) continue;
+            const startSec=vttToSec(parts[0].trim());
+            const endSec=vttToSec(parts[1].trim().split(' ')[0]); // strip positioning
+            // Everything after the timestamp line is caption text
+            const txt=lines.slice(tIdx+1).join(' ').trim();
+            if(txt && endSec>startSec){
+                cues.push({start:startSec, end:endSec, text:txt});
+            }
+        }
+        console.log('Parsed',cues.length,'cues from VTT');
+        return cues;
+    }
+
+    // Convert VTT time "HH:MM:SS.mmm" or "MM:SS.mmm" to seconds
+    function vttToSec(t){
+        const parts=t.trim().split(':');
+        if(parts.length===3) return +parts[0]*3600 + +parts[1]*60 + +parts[2];
+        if(parts.length===2) return +parts[0]*60 + +parts[1];
+        return +parts[0];
+    }
+
+    function loadCC(vttUrl, lang, label){
+        clearCC();
+        console.log('Loading CC from:', vttUrl);
+        fetch(vttUrl)
+        .then(r=>{
+            if(!r.ok) throw new Error('HTTP '+r.status);
+            return r.text();
+        })
+        .then(text=>{
+            console.log('VTT raw:', text.substring(0,200));
+            ccCues = parseVTT(text);
+            console.log('CC cues loaded:', ccCues.length);
+            if(ccCues.length===0){
+                toast("error","CC empty","No subtitle cues found in VTT file");
+                return;
+            }
+            ccActive = true;
+            if(ccTimer) clearInterval(ccTimer);
+            ccTimer = setInterval(updateCC, 100); // poll every 100ms like YouTube
+            const btn=$("ccBtn");
+            btn.textContent="CC ✓";
+            btn.classList.remove("off");
+        })
+        .catch(e=>{
+            console.error("VTT load failed:",e);
+            toast("error","CC failed","Could not load subtitles: "+e.message);
+        });
+    }
+
+    function updateCC(){
+        if(!ccActive || !ccCues.length) return;
+        const el=$("ccOverlay");
+        if(!el) return;
+        const t=vp.currentTime;
+        const cue=ccCues.find(c=>t>=c.start && t<c.end);
+        if(cue && el._lastText!==cue.text){
+            el._lastText=cue.text;
+            el.innerHTML='<span>'+cue.text+'</span>';
+        } else if(!cue && el._lastText){
+            el._lastText='';
+            el.innerHTML='';
+        }
+    }
+
+    function toggleCC(){
+        const btn=$("ccBtn");
+        if(!ccCues.length) return; // no subtitles loaded yet
+        if(ccActive){
+            ccActive=false;
+            if(ccTimer){clearInterval(ccTimer);ccTimer=null;}
+            const el=$("ccOverlay");if(el)el.textContent="";
+            btn.textContent="CC";btn.classList.add("off");
+        } else {
+            ccActive=true;
+            ccTimer=setInterval(updateCC,150);
+            btn.textContent="CC ✓";btn.classList.remove("off");
+        }
+    }
+
+    // ── RESET — called before every new upload, upload zone stays clickable ──
+    function resetAll(){
+        isTr=false;
+        vp.pause(); vp.src=""; vp.load();
+        clearCC();
+        cv="";
+        $("pls").style.display="none";
+        $("dv").style.display="none";
+        np.classList.remove("vis");
+        $("di").style.display="none";
+        $("ss").style.display="none";
+        hideProg();
+        document.querySelectorAll(".lbtn").forEach(b=>{b.classList.remove("act");b.disabled=false;});
+        document.querySelector('.lbtn[data-lang=""]').classList.add("act");
+        $("uzTitle").textContent="Drop your video here";
+        $("uzSub").textContent="or drag & drop · click anywhere to choose";
+        // DO NOT disable vi or uz — user must be able to re-upload freely
+        vi.value="";
+    }
+
+    // ── DRAG & DROP ──
+    uz.addEventListener("dragover",e=>{e.preventDefault();uz.classList.add("drag-over");});
+    uz.addEventListener("dragleave",()=>uz.classList.remove("drag-over"));
+    uz.addEventListener("drop",e=>{e.preventDefault();uz.classList.remove("drag-over");if(e.dataTransfer.files[0])upload(e.dataTransfer.files[0]);});
+    vi.addEventListener("change",function(){if(this.files[0])upload(this.files[0]);});
+
+    // ── UPLOAD ──
+    function upload(file){
+        resetAll(); // clear everything from previous video first
+        $("uzTitle").textContent=file.name;
+        $("uzSub").textContent=`${(file.size/1024/1024).toFixed(1)} MB · Processing...`;
+        showProg("Uploading video...","Step 1 of 3");
+        toast("info","Upload started",`Processing "${file.name}"`);
+
+        const t1=setTimeout(()=>{showProg("Extracting audio...","Step 2 of 3");toast("info","Extracting audio","Pulling audio track from your video");},1400);
+        const t2=setTimeout(()=>{showProg("Transcribing with Whisper AI...","Step 3 of 3");toast("info","Transcribing speech","AI is analysing the audio now");},3500);
+
+        const fd=new FormData();fd.append("video",file);
+        fetch("/upload",{method:"POST",body:fd})
+        .then(r=>r.json())
+        .then(d=>{
+            clearTimeout(t1);clearTimeout(t2);hideProg();
+            if(d.status==="error"){
+                if(d.message==="no_audio"){
+                    showStatus("error","⚠️ This video has no audio. Please choose a different video.");
+                    toast("error","No audio found","This video has no audio track. Try another file.");
+                } else if(d.message==="no_speech"){
+                    showStatus("error","⚠️ No speech detected in this video. It may contain only music or background noise.");
+                    toast("error","No speech found","Whisper couldn't detect any spoken words. Try a video with dialogue.");
+                } else {
+                    showStatus("error","Upload failed: "+d.message);
+                    toast("error","Upload failed",d.message);
+                }
+                $("uzTitle").textContent="Drop your video here";
+                $("uzSub").textContent="or drag & drop · click anywhere to choose";
+                vi.value="";
+                return;
+            }
+            cv=d.filename;
+            $("uzSub").textContent=`${(file.size/1024/1024).toFixed(1)} MB · ✓ Ready`;
+            if(d.detected_language&&d.detected_language!=="unknown"){
+                const di=$("di");di.style.display="flex";
+                $("dt").innerHTML=`Detected: <strong>${lname(d.detected_language)}</strong> — select a language below to dub it.`;
+            }
+            showStatus("success","Video ready — choose a language to start dubbing!");
+            toast("success","Video loaded!","Pick a language to dub it 🎬");
+            confetti();
+            $("dv").style.display="flex";$("pls").style.display="block";
+            np.classList.add("vis");$("npl").textContent="Original";
+            vp.src="/video/"+cv;vp.play();
+            setTimeout(()=>vp.scrollIntoView({behavior:"smooth",block:"center"}),120);
+        })
+        .catch(e=>{
+            clearTimeout(t1);clearTimeout(t2);hideProg();
+            showStatus("error","Network error: "+e.message);
+            toast("error","Network error",e.message);
+            vi.value="";
+        });
+    }
+
+    // ── SELECT LANGUAGE ──
+    function sel(btn,lang){
+        if(isTr||btn.classList.contains("act")) return;
+        document.querySelectorAll(".lbtn").forEach(b=>b.classList.remove("act"));
+        btn.classList.add("act");
+        const label=btn.dataset.name||"Original";
+
+        if(lang===""){
+            vp.muted=false;vp.src="/video/"+cv;
+            $("npl").textContent="Original";
+            clearCC();vp.play();
+            toast("info","Original audio","Switched back to original track");
+            return;
+        }
+
+        const t=vp.currentTime;
+        vp.pause();vp.muted=true;
+        isTr=true;setDis(true);ov.classList.add("vis");
+        $("ot").textContent=`Dubbing to ${label}...`;
+        $("os").textContent="Translating & synthesising speech";
+        toast("info",`Dubbing to ${label}`,"Hang tight — this may take a moment ✨");
+
+        fetch("/change_language",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({language:lang,filename:cv})})
+        .then(r=>r.json())
+        .then(d=>{
+            ov.classList.remove("vis");isTr=false;setDis(false);
+            if(d.status==="error"){
+                vp.muted=false;
+                toast("error","Dubbing failed",d.message);
+                document.querySelectorAll(".lbtn").forEach(b=>b.classList.remove("act"));
+                document.querySelector('.lbtn[data-lang=""]').classList.add("act");return;
+            }
+            if(d.cached){toast("success",`⚡ ${label} ready`,"Loaded instantly from cache!");}
+            else{toast("success",`${label} dubbed!`,"Enjoy your video in a new language 🎉");confetti();}
+
+            $("npl").textContent=label;
+            vp.src=d.video+"?t="+Date.now();
+
+            // Start fetching VTT immediately (parallel with video load) — no delay
+            if(d.vtt){ loadCC(d.vtt+"?t="+Date.now(), lang, label); } else { clearCC(); }
+
+            vp.oncanplay=function(){
+                vp.muted=false;vp.currentTime=t;
+                vp.play().catch(()=>{vp.muted=false;});
+                vp.oncanplay=null;
+            };
+        })
+        .catch(e=>{
+            vp.muted=false;ov.classList.remove("vis");isTr=false;setDis(false);
+            toast("error","Translation failed",e.message);
+            document.querySelectorAll(".lbtn").forEach(b=>b.classList.remove("act"));
+            document.querySelector('.lbtn[data-lang=""]').classList.add("act");
+        });
+    }
+
+    function lname(c){
+        const n={en:"English",hi:"Hindi",kn:"Kannada",ta:"Tamil",te:"Telugu",ml:"Malayalam",fr:"French",de:"German",ja:"Japanese","zh-cn":"Chinese",ar:"Arabic",es:"Spanish",ru:"Russian",pt:"Portuguese"};
+        return n[c]||c.toUpperCase();
+    }
+
+    (function(){
+        const count=document.querySelectorAll('.lbtn[data-lang]:not([data-lang=""])').length;
+        $("lcb").textContent=`${count} languages`;
+        let cur=0;
+        const tmr=setInterval(()=>{cur=Math.min(cur+1,count);$("langCountStat").textContent=cur+"+";if(cur>=count)clearInterval(tmr);},55);
+    })();
+</script>
+
+<!-- CC overlay div — injected dynamically into .vw when player is shown -->
+<script>
+    // Inject CC overlay into the video wrapper after DOM ready
+    // YouTube-style CC overlay — absolutely positioned over bottom of video
+    const vw=document.querySelector('.vw');
+    const ccDiv=document.createElement('div');
+    ccDiv.id='ccOverlay';
+    // Style: centered, bottom of video, dark semi-transparent bg, white text
+    ccDiv.style.cssText='position:absolute;bottom:52px;left:0;right:0;text-align:center;pointer-events:none;z-index:30;padding:0 20px';
+    // Inner span gets styled per-cue in updateCC
+    const style=document.createElement('style');
+    style.textContent='#ccOverlay span{display:inline-block;background:transparent;color:#fff;font-family:"Nunito",sans-serif;font-size:17px;font-weight:800;line-height:1.6;padding:2px 8px;max-width:85%;word-break:break-word;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 8px rgba(0,0,0,0.9)}';
+    document.head.appendChild(style);
+    vw.appendChild(ccDiv);
+</script>
+</body>
+</html>
